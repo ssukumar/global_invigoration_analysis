@@ -4,7 +4,7 @@ import csv
 import firebase_admin
 from firebase_admin import credentials, firestore, storage
 import os
-
+import pandas as pd
 
 def subjcsvread(subjects, csvFileName, db, collection):
     subjectList = []
@@ -15,7 +15,7 @@ def subjcsvread(subjects, csvFileName, db, collection):
 
             for doc in docs:
                 fields = doc.to_dict()
-                info = (fields.get('sessionStart'), fields.get('workerId'), fields.get('age'), fields.get('handedness'), fields.get('ethnicity'), fields.get('race'), fields.get('returner'), fields.get('sex'), fields.get('systemInfo'))
+                info = (fields.get('sessionStart'), fields.get('workerId'), fields.get('age'), fields.get('handedness'), fields.get('ethnicity'), fields.get('race'), fields.get('returner'), fields.get('gender'), fields.get('systemInfo'))
                 subjectList.append(info)
         except:
             print(subj + "doesn't exist!")
@@ -30,7 +30,7 @@ def getSubjectData(subjects, csvFileName, db, collection):
     #Set up file to write to
     file = open(csvFileName, 'w')
     writer = csv.writer(file)
-    header = ('StartTime', 'Subject ID', "trials", 'Age', 'Clamp Question', 'Comments', 'Completed Trials', 'Handedness', 'Ethnicity', 'Mouse Type', 'Race', 'Returner', 'Sex', 'Browsertype')
+    header = ('StartTime', 'Subject ID','Age', 'Handedness', 'Ethnicity', 'Race', 'Returner', 'Sex', 'Browsertype')
     writer.writerow(header)
     writer.writerows(subjectList)
     file.close()
@@ -85,7 +85,7 @@ def trialcsvread(collection, numBlocks, numRoundsInBlock, numReachesInRound, sub
             keypressTimes = fields.get('keyPressTimestampArray')
             keytapIndex = fields.get('keytapNumberArray')
             keytapValue = fields.get('keytapValueArray')
-            reachTimestamp = fields.gret('reachTimestampArray')
+            reachTimestamp = fields.get('reachTimestampArray')
             posX = fields.get('posXArray')
             posY = fields.get('posYArray')
             
@@ -130,7 +130,7 @@ def addTrialData(collection, numBlocks, numTrials, csvFileName, subjects, db):
 if __name__ == "__main__":
 
     # Use a service account
-    cred = credentials.Certificate('global-invigoration-1e80c-firebase-adminsdk-fbsvc-242f941726.json') # **TODO** input your secret key into the certificate
+    cred = credentials.Certificate('global-invigoration-1e80c-firebase-adminsdk-fbsvc-b3c5ce53ec.json') # **TODO** input your secret key into the certificate
     firebase_admin.initialize_app(cred, {
         'storageBucket': 'global-invigoration-1e80c.firebasestorage.app'
     })
@@ -141,10 +141,17 @@ if __name__ == "__main__":
     
     data_folder = os.path.join("..","data")
 
-    subjects =['yc101', 'yc102', 'yc103']
+    subject_dat = pd.read_csv('Subject_info.csv')
+    subjects = subject_dat['ID']
+
+    getSubjectData(subjects, 'subj_info.csv', db, 'globalInvigorationSubjects')
+
+
+    subjects =['yc113', 'yc114']
     
     for subj in subjects:
         print(f"Extracting data for subject : {subj}")
         # getTrialData('Trials',24, 'information/yc217_25.csv', subjects, db)
-        getTrialData('globalInvigorationTrials', 4, 10, 50, os.path.join(data_folder, subj+".csv"), [subj], db)
+        getTrialData('globalInvigorationTrials', 4, 30, 50, os.path.join(data_folder, subj+".csv"), [subj], db)
+        # getTrialData('globalInvigorationTrials', 1, 5, 5, os.path.join(data_folder, subj+".csv"), [subj], db)
         

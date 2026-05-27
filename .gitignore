@@ -1,1 +1,14 @@
+# secrets 
 analysis/global-invigoration-1e80c-firebase-adminsdk-fbsvc-242f941726.json
+analysis/global-invigoration-1e80c-firebase-adminsdk-fbsvc-b3c5ce53ec.json
+analysis/.ipynb_checkpoints
+
+.vscode
+
+.DS_Store/
+
+venv/
+
+# remove bulky figures
+*.ai
+figures/vel_profile_individual_rounds
